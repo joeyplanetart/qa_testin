@@ -1,0 +1,17 @@
+/* Tailwind + daisyUI 走 CDN；这里只放少量补充与断网兜底样式。 */
+
+body {
+  font-family: "SF Pro Text", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+.path-chain {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  white-space: nowrap;
+}
+
+/* CDN 不可用时（内网/断网）至少保持可读，不追求美观 */
+.no-cdn-fallback {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+}

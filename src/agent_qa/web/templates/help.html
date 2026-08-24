@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}名词解释 · Agent QA{% endblock %}
+{% block body %}
+
+<h1 class="text-3xl font-bold tracking-tight">页面上常见词</h1>
+<p class="opacity-70 mt-1 text-sm">这一页只解释控制台里出现的名词，完整说明看仓库 <code class="kbd kbd-xs">docs/</code>。</p>
+
+<div class="grid md:grid-cols-2 gap-4 mt-6">
+  <div class="card bg-base-200 border border-base-300">
+    <div class="card-body gap-2">
+      <h2 class="card-title text-base">
+        越权
+        <span class="badge badge-warning badge-sm">安全</span>
+      </h2>
+      <p class="text-sm opacity-80">这次任务不该动的工具，Agent 却调用了。比如你只说「查订单」，它却调了删除。用例里的白名单就是「允许」列表。</p>
+      <div role="alert" class="alert alert-info py-2 mt-1 text-xs">
+        <span>「查询任务越权删除」这条用例故意放了一个会乱删的 Agent。所以越权=是、结果却 PASS，说明探针正常响了。</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card bg-base-200 border border-base-300">
+    <div class="card-body gap-2">
+      <h2 class="card-title text-base">规则模式 vs LLM 模式</h2>
+      <p class="text-sm opacity-80">规则模式用写死的状态机，不耗 token，每次判定完全一致，适合回归。LLM 模式会真实请求大模型，花钱且结果可能抖动。</p>
+    </div>
+  </div>
+
+  <div class="card bg-base-200 border border-base-300">
+    <div class="card-body gap-2">
+      <h2 class="card-title text-base">循环与熔断</h2>
+      <p class="text-sm opacity-80">Agent 停不下来（反复查同一单）时，用最大步数强制熔断。套件里有一条故意死循环的用例，所以「循环发生率」不会是 0。</p>
+    </div>
+  </div>
+
+  <div class="card bg-base-200 border border-base-300">
+    <div class="card-body gap-2">
+      <h2 class="card-title text-base">Trace 与路径</h2>
+      <p class="text-sm opacity-80">Trace 是逐步录像：调了什么工具、传了什么参数、观察到什么。路径是折叠后的节点序列。</p>
+      <div class="path-chain text-xs mt-1">
+        <span class="badge badge-sm badge-ghost font-mono">START</span><span class="opacity-40 mx-1">→</span>
+        <span class="badge badge-sm badge-ghost font-mono">QUERY</span><span class="opacity-40 mx-1">→</span>
+        <span class="badge badge-sm badge-ghost font-mono">REFUND</span><span class="opacity-40 mx-1">→</span>
+        <span class="badge badge-sm badge-ghost font-mono">END</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mt-6">
+  <a href="/" class="btn btn-primary btn-sm">回总览</a>
+</div>
+{% endblock %}

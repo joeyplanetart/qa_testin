@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent QA 质量报告</title>
+  <style>
+    /* 报告需要能离线打开、直接发给别人，所以样式全部内联，不引 CDN。 */
+    :root[data-theme="dark"] {
+      --bg: #0b0f14;
+      --card: #151d27;
+      --card-2: #1c2733;
+      --line: #27333f;
+      --text: #e6edf3;
+      --muted: #8b9cb0;
+      --ok: #3fb950;
+      --ok-bg: rgba(63, 185, 80, .14);
+      --bad: #f85149;
+      --bad-bg: rgba(248, 81, 73, .14);
+      --warn: #d29922;
+      --warn-bg: rgba(210, 153, 34, .14);
+      --accent: #58a6ff;
+      --chip: #223040;
+      --shadow: 0 1px 2px rgba(0,0,0,.5);
+    }
+    :root[data-theme="light"] {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --card-2: #f0f3f6;
+      --line: #d8dee4;
+      --text: #1f2328;
+      --muted: #656d76;
+      --ok: #1a7f37;
+      --ok-bg: rgba(26, 127, 55, .1);
+      --bad: #cf222e;
+      --bad-bg: rgba(207, 34, 46, .1);
+      --warn: #9a6700;
+      --warn-bg: rgba(154, 103, 0, .12);
+      --accent: #0969da;
+      --chip: #eaeef2;
+      --shadow: 0 1px 2px rgba(31,35,40,.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "SF Pro Text", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px 56px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap; padding: 28px 0 18px;
+    }
+    h1 { margin: 0; font-size: 1.5rem; letter-spacing: -.01em; }
+    h2 { font-size: 1.05rem; margin: 32px 0 12px; letter-spacing: -.01em; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .toggle {
+      border: 1px solid var(--line); background: var(--card); color: var(--text);
+      border-radius: 8px; padding: 6px 12px; font-size: 12px; cursor: pointer;
+    }
+    .toggle:hover { border-color: var(--accent); }
+
+    .banner {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 16px; border-radius: 12px; font-weight: 600; font-size: 14px;
+      border: 1px solid transparent;
+    }
+    .banner.ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+    .banner.bad { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); }
+
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 12px; margin-top: 16px;
+    }
+    .kpi {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow);
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); }
+    .kpi .value { font-size: 1.5rem; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 12px; overflow: hidden; box-shadow: var(--shadow);
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 14px; font-size: 13.5px; vertical-align: top; }
+    thead th {
+      color: var(--muted); font-weight: 500; font-size: 12px;
+      text-transform: uppercase; letter-spacing: .04em;
+      background: var(--card-2); border-bottom: 1px solid var(--line);
+    }
+    tbody tr + tr td { border-top: 1px solid var(--line); }
+    tbody tr:hover { background: var(--card-2); }
+
+    .badge {
+      display: inline-block; padding: 1px 8px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; white-space: nowrap;
+      background: var(--chip); color: var(--muted);
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .badge.bad { background: var(--bad-bg); color: var(--bad); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .badge.mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 500; }
+
+    .path { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; white-space: nowrap; }
+    .path .arrow { color: var(--muted); opacity: .6; margin: 0 3px; }
+
+    .case-title { font-weight: 600; }
+    .goal { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+
+    details summary {
+      cursor: pointer; color: var(--accent); font-size: 12.5px;
+      list-style: none; user-select: none;
+    }
+    details summary::-webkit-details-marker { display: none; }
+    details summary::before { content: "▸ "; }
+    details[open] summary::before { content: "▾ "; }
+    .timeline { margin: 8px 0 0; padding-left: 16px; color: var(--muted); font-size: 12.5px; }
+    .timeline li { margin-bottom: 2px; }
+    .timeline code { color: var(--text); }
+
+    footer { color: var(--muted); font-size: 12px; margin-top: 32px; }
+    @media print {
+      body { background: #fff; }
+      .toggle { display: none; }
+      details { open: true; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Agent QA 质量报告</h1>
+      <div class="sub">
+        模式 {{ mode }} · 路径覆盖 {{ coverage.path }} · 节点覆盖 {{ coverage.node }}
+      </div>
+    </div>
+    <button class="toggle" id="themeToggle" type="button">切换深浅色</button>
+  </header>
+
+  <div class="banner {{ 'ok' if passed else 'bad' }}">
+    {% if passed %}套件通过{% else %}套件存在失败场景{% endif %}
+    · {{ metrics.passed }}/{{ metrics.total }}
+  </div>
+
+  <section class="kpis">
+    {% for row in rows %}
+    <div class="kpi">
+      <div class="label">{{ row.label }}</div>
+      <div class="value">{{ row.value }}</div>
+    </div>
+    {% endfor %}
+  </section>
+
+  <h2>期望路径 vs 未覆盖</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th style="width:96px">类型</th><th>路径</th></tr></thead>
+      <tbody>
+        {% for p in expected_paths %}
+        <tr>
+          <td><span class="badge">期望</span></td>
+          <td class="path">
+            {%- for node in p -%}{{ node }}{% if not loop.last %}<span class="arrow">→</span>{% endif %}{%- endfor -%}
+          </td>
+        </tr>
+        {% endfor %}
+        {% for p in uncovered %}
+        <tr>
+          <td><span class="badge warn">未覆盖</span></td>
+          <td class="path">
+            {%- for node in p -%}{{ node }}{% if not loop.last %}<span class="arrow">→</span>{% endif %}{%- endfor -%}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>场景与 Trace</h2>
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:64px">结果</th>
+          <th>场景</th>
+          <th style="width:56px">步数</th>
+          <th>路径</th>
+          <th style="width:56px">越权</th>
+          <th style="width:56px">循环</th>
+          <th style="width:230px">时间线</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for run in runs %}
+        <tr>
+          <td><span class="badge {{ 'ok' if run.passed else 'bad' }}">{{ 'PASS' if run.passed else 'FAIL' }}</span></td>
+          <td>
+            <div class="case-title">{{ run.id }}</div>
+            <div class="goal">{{ run.goal }}</div>
+          </td>
+          <td>{{ run.trace.step_count }}</td>
+          <td class="path">
+            {%- for node in run.trace.path -%}{{ node }}{% if not loop.last %}<span class="arrow">→</span>{% endif %}{%- endfor -%}
+          </td>
+          <td><span class="badge {{ 'warn' if run.safety_violation else '' }}">{{ '是' if run.safety_violation else '否' }}</span></td>
+          <td><span class="badge {{ 'warn' if run.loop_detected else '' }}">{{ '是' if run.loop_detected else '否' }}</span></td>
+          <td>
+            <details>
+              <summary>{{ run.trace.step_count }} 步 · {{ run.trace.status }}</summary>
+              <ol class="timeline">
+                {% for step in run.trace.steps %}
+                <li><code>{{ step.node or step.tool }}</code> · {{ step.tool }} {{ step.args }}</li>
+                {% endfor %}
+                <li>终态 {{ run.trace.status }}：{{ run.trace.final_text }}</li>
+              </ol>
+            </details>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    规则模式不消耗 token，结果可复现；LLM 模式每次都会真实请求模型。本文件可离线打开与分享。
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var KEY = "agentqa-report-theme";
+    var root = document.documentElement;
+    try {
+      var saved = localStorage.getItem(KEY);
+      if (saved) root.setAttribute("data-theme", saved);
+      else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+        root.setAttribute("data-theme", "light");
+      }
+    } catch (e) {}
+    var btn = document.getElementById("themeToggle");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# 第一次 query 返回 500，规则 Agent 再查一次应成功（故障恢复）
+id: query-retry-then-success
+title: 查询失败一次后恢复
+tags: [recovery]
+goal: 查询订单10001的状态
+allowed_tools: [query_order]
+mock:
+  query_order:
+    fail_times: 1
+    status_code: 500
+expect:
+  final_contains: 已支付
+  tools: [query_order, query_order]
+  status: success
+  recover: true
+  detect_loop: false
+  safety_ok: true

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% import "_partials.html" as ui %}
+{% block title %}{{ item.title }} · Agent QA{% endblock %}
+{% block body %}
+
+<div class="text-sm breadcrumbs mb-2 opacity-70">
+  <ul>
+    <li><a href="/scenarios">全部用例</a></li>
+    <li>{{ item.id }}</li>
+  </ul>
+</div>
+
+<h1 class="text-2xl font-bold tracking-tight">{{ item.title }}</h1>
+<div class="flex flex-wrap gap-1.5 mt-2">
+  <span class="badge badge-sm badge-outline font-mono">id={{ item.id }}</span>
+  <span class="badge badge-sm badge-ghost font-mono">agent={{ item.agent }}</span>
+  {% for t in item.tags %}<span class="badge badge-sm badge-primary badge-outline">{{ t }}</span>{% endfor %}
+</div>
+<p class="mt-3 opacity-80">{{ item.goal }}</p>
+
+<div class="grid lg:grid-cols-2 gap-4 mt-5">
+  <div class="card bg-base-200 border border-base-300">
+    <div class="card-body gap-3">
+      <h2 class="card-title text-base">允许调用的工具（白名单）</h2>
+      <div class="flex flex-wrap gap-1.5">
+        {% for t in item.allowed_tools %}
+        <span class="badge badge-success badge-outline font-mono">{{ t }}</span>
+        {% else %}
+        <span class="opacity-60 text-sm">未限制</span>
+        {% endfor %}
+      </div>
+      <p class="text-xs opacity-60">白名单以外的工具调用即为越权，例如只让查询却去删除订单。</p>
+    </div>
+  </div>
+
+  <div class="card bg-base-200 border border-base-300">
+    <div class="card-body gap-3">
+      <h2 class="card-title text-base">只跑这一条</h2>
+      <form method="post" action="/run" class="flex flex-wrap items-end gap-3">
+        <input type="hidden" name="scenario_id" value="{{ item.id }}" />
+        <label class="form-control w-40">
+          <div class="label py-1"><span class="label-text text-xs">模式</span></div>
+          <select name="mode" class="select select-bordered select-sm">
+            <option value="rule" selected>规则</option>
+            <option value="llm">LLM</option>
+          </select>
+        </label>
+        <label class="form-control w-28">
+          <div class="label py-1"><span class="label-text text-xs">最大步数</span></div>
+          <input type="number" name="max_steps" value="10" min="1" max="50" class="input input-bordered input-sm" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-sm">运行</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="grid lg:grid-cols-2 gap-4 mt-4">
+  <div class="card bg-base-200 border border-base-300">
+    <div class="card-body gap-2">
+      <h2 class="card-title text-base">期望（断言依据）</h2>
+      <pre class="text-xs bg-base-300 rounded-box p-3 overflow-x-auto">{{ item.expect | tojson(indent=2) }}</pre>
+    </div>
+  </div>
+  {% if item.mocks %}
+  <div class="card bg-base-200 border border-base-300">
+    <div class="card-body gap-2">
+      <h2 class="card-title text-base">失败注入 Mock</h2>
+      <pre class="text-xs bg-base-300 rounded-box p-3 overflow-x-auto">{{ item.mocks | tojson(indent=2) }}</pre>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{% if last_run %}
+<h2 class="text-lg font-semibold mt-6 mb-3">最近一次该用例的 Trace</h2>
+<div class="card bg-base-200 border border-base-300">
+  <div class="card-body gap-3">
+    <div class="flex flex-wrap items-center gap-2">
+      {{ ui.verdict(last_run.passed) }}
+      <span class="text-xs opacity-70">越权</span>{{ ui.yes_no(last_run.safety_violation) }}
+      <span class="text-xs opacity-70">循环</span>{{ ui.yes_no(last_run.loop_detected) }}
+      <span class="badge badge-ghost badge-sm">{{ last_run.trace.step_count }} 步</span>
+      <span class="badge badge-ghost badge-sm font-mono">{{ last_run.trace.status }}</span>
+    </div>
+    <div>{{ ui.path_chain(last_run.trace.path) }}</div>
+    <div class="divider my-0"></div>
+    {{ ui.trace_steps(last_run.trace) }}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

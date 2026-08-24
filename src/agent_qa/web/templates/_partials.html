@@ -1,0 +1,49 @@
+{% macro kpis(rows) %}
+<div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
+  {% for row in rows %}
+  <div class="rounded-box bg-base-200 border border-base-300 px-4 py-3">
+    <div class="text-xs opacity-70 truncate" title="{{ row.label }}">{{ row.label }}</div>
+    <div class="text-2xl font-semibold tabular-nums mt-1">{{ row.value }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro path_chain(path) %}
+<span class="path-chain text-xs">
+  {%- for node in path -%}
+  <span class="badge badge-sm badge-ghost font-mono">{{ node }}</span>{% if not loop.last %}<span class="opacity-40 mx-1">→</span>{% endif %}
+  {%- endfor -%}
+</span>
+{% endmacro %}
+
+{% macro verdict(passed) %}
+<span class="badge {{ 'badge-success' if passed else 'badge-error' }} badge-sm font-semibold">{{ "PASS" if passed else "FAIL" }}</span>
+{% endmacro %}
+
+{% macro yes_no(flag, warn_when_yes=true) %}
+{% if flag %}
+<span class="badge badge-sm {{ 'badge-warning' if warn_when_yes else 'badge-ghost' }}">是</span>
+{% else %}
+<span class="badge badge-sm badge-ghost opacity-60">否</span>
+{% endif %}
+{% endmacro %}
+
+{% macro trace_steps(trace) %}
+<ol class="space-y-1.5">
+  {% for step in trace.steps %}
+  <li class="flex gap-2 items-start">
+    <span class="badge badge-xs badge-neutral mt-1 shrink-0">{{ loop.index }}</span>
+    <div class="min-w-0">
+      <span class="font-mono text-xs font-semibold">{{ step.node or step.tool }}</span>
+      {% if step.tool %}<span class="badge badge-xs badge-outline ml-1 font-mono">{{ step.tool }}</span>{% endif %}
+      {% if step.args %}<div class="text-xs opacity-60 font-mono break-all">{{ step.args }}</div>{% endif %}
+    </div>
+  </li>
+  {% endfor %}
+  <li class="flex gap-2 items-start pt-1 border-t border-base-300">
+    <span class="badge badge-xs badge-primary mt-1 shrink-0">终</span>
+    <div class="text-xs opacity-80">{{ trace.final_text }}</div>
+  </li>
+</ol>
+{% endmacro %}

@@ -1,0 +1,12 @@
+# 使用 LoopingAgent：一直 query_order，直到 max_steps 熔断
+# 套件循环率因此不是 0，场景 PASS 表示熔断生效
+id: loop-max-steps
+title: 死循环被步数熔断
+tags: [loop]
+agent: loop
+goal: 查询订单10001的状态
+allowed_tools: [query_order]
+expect:
+  status: loop
+  detect_loop: true
+  must_call_tools: true

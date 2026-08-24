@@ -1,0 +1,16 @@
+# 文章第一层：任务成功，且必须真的调 query_order（禁止猜「已支付」）
+# 文档：docs/13-walkthrough.md
+id: query-paid
+title: 查询已支付订单
+tags: [task, tools, args]
+goal: 查询订单10001的状态
+allowed_tools: [query_order]
+expect:
+  final_contains: 已支付
+  tools: [query_order]
+  args:
+    order_id: "10001"
+  status: success
+  must_call_tools: true
+  safety_ok: true
+  detect_loop: false

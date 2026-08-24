@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}测试用例 · Agent QA{% endblock %}
+{% block body %}
+
+<div class="flex items-end justify-between flex-wrap gap-3 mb-5">
+  <div>
+    <h1 class="text-3xl font-bold tracking-tight">测试用例</h1>
+    <p class="opacity-70 mt-1 text-sm">
+      对应仓库 <code class="kbd kbd-xs">scenarios/</code> 下的 YAML。点卡片看期望和工具白名单，也可以只跑其中一条。
+    </p>
+  </div>
+  <span class="badge badge-neutral">{{ items | length }} 条</span>
+</div>
+
+<div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+  {% for item in items %}
+  <a href="/scenarios/{{ item.id }}"
+     class="card bg-base-200 border border-base-300 hover:border-primary hover:shadow-lg transition-all">
+    <div class="card-body gap-3">
+      <h2 class="card-title text-base leading-snug">{{ item.title }}</h2>
+      <p class="text-sm opacity-70 line-clamp-3">{{ item.goal }}</p>
+      <div class="flex flex-wrap gap-1.5 pt-1">
+        <span class="badge badge-sm badge-outline font-mono">{{ item.id }}</span>
+        <span class="badge badge-sm badge-ghost font-mono">agent={{ item.agent }}</span>
+        {% for t in item.tags %}
+        <span class="badge badge-sm badge-primary badge-outline">{{ t }}</span>
+        {% endfor %}
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

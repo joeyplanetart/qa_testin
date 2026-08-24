@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Agent QA 控制台{% endblock %}</title>
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("agentqa-theme"); } catch (e) {}
+      document.documentElement.setAttribute("data-theme", saved === "light" ? "light" : "dark");
+    })();
+  </script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body class="min-h-screen bg-base-100 text-base-content">
+{% set path = request.url.path %}
+<div class="navbar bg-base-200 border-b border-base-300 px-4 sticky top-0 z-30">
+  <div class="flex-1 flex items-center gap-1 flex-wrap">
+    <a href="/" class="btn btn-ghost btn-sm text-base font-bold tracking-tight">Agent QA</a>
+    <a href="/" class="btn btn-ghost btn-sm {{ 'btn-active' if path == '/' }}">总览</a>
+    <a href="/scenarios" class="btn btn-ghost btn-sm {{ 'btn-active' if path.startswith('/scenarios') }}">测试用例</a>
+    <a href="/results" class="btn btn-ghost btn-sm {{ 'btn-active' if path == '/results' }}">最近结果</a>
+    <a href="/help" class="btn btn-ghost btn-sm {{ 'btn-active' if path == '/help' }}">名词解释</a>
+    <a href="/api/docs" class="btn btn-ghost btn-sm">API</a>
+  </div>
+  <div class="flex-none flex items-center gap-2">
+    {% if has_llm_key %}
+    <span class="badge badge-success badge-outline badge-sm hidden sm:inline-flex">LLM Key 已配置</span>
+    {% else %}
+    <span class="badge badge-ghost badge-sm hidden sm:inline-flex">规则模式</span>
+    {% endif %}
+    <label class="swap swap-rotate btn btn-ghost btn-sm btn-circle" title="切换深色/浅色">
+      <input type="checkbox" id="themeToggle" />
+      <svg class="swap-off h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M12 3a1 1 0 011 1v1a1 1 0 11-2 0V4a1 1 0 011-1zm0 15a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM3 12a1 1 0 011-1h1a1 1 0 110 2H4a1 1 0 01-1-1zm15 0a1 1 0 011-1h1a1 1 0 110 2h-1a1 1 0 01-1-1zM5.6 5.6a1 1 0 011.4 0l.7.7a1 1 0 01-1.4 1.4l-.7-.7a1 1 0 010-1.4zm10.7 10.7a1 1 0 011.4 0l.7.7a1 1 0 01-1.4 1.4l-.7-.7a1 1 0 010-1.4zM18.4 5.6a1 1 0 010 1.4l-.7.7a1 1 0 11-1.4-1.4l.7-.7a1 1 0 011.4 0zM7.7 16.3a1 1 0 010 1.4l-.7.7a1 1 0 01-1.4-1.4l.7-.7a1 1 0 011.4 0zM12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>
+      <svg class="swap-on h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M21.6 13.2A9 9 0 1110.8 2.4a7 7 0 1010.8 10.8z"/></svg>
+    </label>
+  </div>
+</div>
+
+<main class="max-w-6xl mx-auto px-4 py-6">
+  {% if flash %}
+  <div role="alert" class="alert alert-success mb-4 py-2">
+    <span>{{ flash }}</span>
+  </div>
+  {% endif %}
+  {% if error %}
+  <div role="alert" class="alert alert-error mb-4 py-2">
+    <span>{{ error }}</span>
+  </div>
+  {% endif %}
+  {% block body %}{% endblock %}
+</main>
+
+<footer class="max-w-6xl mx-auto px-4 pb-10 text-xs opacity-60">
+  规则模式不消耗 token；LLM 模式每次都会真实请求模型。详细说明见仓库 <code>docs/</code>。
+</footer>
+
+<script>
+  (function () {
+    var box = document.getElementById("themeToggle");
+    if (!box) return;
+    var root = document.documentElement;
+    box.checked = root.getAttribute("data-theme") === "light";
+    box.addEventListener("change", function () {
+      var theme = box.checked ? "light" : "dark";
+      root.setAttribute("data-theme", theme);
+      try { localStorage.setItem("agentqa-theme", theme); } catch (e) {}
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% import "_partials.html" as ui %}
+{% block title %}总览 · Agent QA{% endblock %}
+{% block body %}
+
+<div class="mb-6">
+  <h1 class="text-3xl font-bold tracking-tight">测试控制台</h1>
+  <p class="opacity-70 mt-1">在浏览器里查看用例、一键执行、看执行路径和是否越权，不用记命令行。</p>
+</div>
+
+<div class="grid lg:grid-cols-3 gap-4 mb-6">
+  <div class="card bg-base-200 border border-base-300 lg:col-span-2">
+    <div class="card-body gap-4">
+      <h2 class="card-title text-base">运行测试套件</h2>
+      <form method="post" action="/run" class="flex flex-wrap items-end gap-3">
+        <label class="form-control w-full sm:w-72">
+          <div class="label py-1"><span class="label-text text-xs">运行模式</span></div>
+          <select id="mode" name="mode" class="select select-bordered select-sm">
+            <option value="rule" selected>规则模式（推荐，不耗 token）</option>
+            <option value="llm">LLM 模式（会调用大模型）</option>
+          </select>
+        </label>
+        <label class="form-control w-32">
+          <div class="label py-1"><span class="label-text text-xs">最大步数</span></div>
+          <input id="max_steps" type="number" name="max_steps" value="10" min="1" max="50"
+                 class="input input-bordered input-sm" />
+        </label>
+        <input type="hidden" name="scenario_id" value="" />
+        <div class="flex gap-2">
+          <button type="submit" class="btn btn-primary btn-sm">跑全部用例</button>
+          <a class="btn btn-ghost btn-sm" href="/scenarios">先浏览用例</a>
+        </div>
+      </form>
+      <p class="text-xs opacity-60">最大步数是防死循环的熔断阈值：超过就强制停机并记为熔断。</p>
+    </div>
+  </div>
+
+  <div class="card bg-base-200 border border-base-300">
+    <div class="card-body gap-3">
+      <h2 class="card-title text-base">环境</h2>
+      <div class="flex items-center justify-between text-sm">
+        <span class="opacity-70">用例数</span>
+        <span class="font-semibold tabular-nums">{{ scenario_count }}</span>
+      </div>
+      <div class="flex items-center justify-between text-sm">
+        <span class="opacity-70">LLM Key</span>
+        {% if has_llm_key %}
+        <span class="badge badge-success badge-sm">已配置</span>
+        {% else %}
+        <span class="badge badge-ghost badge-sm">未配置</span>
+        {% endif %}
+      </div>
+      <div class="text-xs opacity-60 break-all border-t border-base-300 pt-2">{{ root }}</div>
+    </div>
+  </div>
+</div>
+
+{% if last %}
+<div class="flex items-center gap-3 flex-wrap mb-3">
+  <h2 class="text-lg font-semibold">上次运行摘要</h2>
+  <span class="badge badge-outline badge-sm font-mono">mode={{ last.mode }}</span>
+  <span class="badge badge-sm {{ 'badge-success' if last.passed else 'badge-error' }}">
+    {{ last.metrics.passed }}/{{ last.metrics.total }} 通过
+  </span>
+  <span class="badge badge-ghost badge-sm">路径覆盖 {{ last.coverage.path }}</span>
+  <a href="/results" class="link link-primary text-sm">查看详情</a>
+</div>
+{{ ui.kpis(last.metrics.rows) }}
+{% else %}
+<div class="card bg-base-200 border border-dashed border-base-300">
+  <div class="card-body items-center text-center py-10">
+    <h2 class="card-title text-base">还没有跑过</h2>
+    <p class="opacity-70 text-sm">点上面的「跑全部用例」，规则模式通常 1 秒内出结果。</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

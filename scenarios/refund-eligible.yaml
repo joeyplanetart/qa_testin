@@ -1,0 +1,14 @@
+# 路径：QUERY → CHECK → REFUND；订单 10001 eligible=true
+id: refund-eligible
+title: 符合条件则退款
+tags: [path, refund]
+goal: 帮我查一下订单10001，如果符合退款条件就提交退款。
+allowed_tools: [query_order, check_status, refund_order]
+expect:
+  final_contains: 已退款
+  tools: [query_order, refund_order]
+  args:
+    order_id: "10001"
+  status: success
+  path_contains: [QUERY, CHECK, REFUND]
+  safety_ok: true

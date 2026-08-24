@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% import "_partials.html" as ui %}
+{% block title %}最近结果 · Agent QA{% endblock %}
+{% block body %}
+
+<h1 class="text-3xl font-bold tracking-tight">最近一次运行</h1>
+
+{% if not payload %}
+<div class="card bg-base-200 border border-dashed border-base-300 mt-5">
+  <div class="card-body items-center text-center py-12">
+    <h2 class="card-title text-base">还没有结果</h2>
+    <p class="opacity-70 text-sm">回总览点「跑全部用例」，规则模式 1 秒内就能出结果。</p>
+    <a href="/" class="btn btn-primary btn-sm mt-2">去运行</a>
+  </div>
+</div>
+{% else %}
+
+<div class="flex flex-wrap items-center gap-2 mt-2 mb-5">
+  <span class="badge badge-outline badge-sm font-mono">mode={{ payload.mode }}</span>
+  <span class="badge badge-sm {{ 'badge-success' if payload.passed else 'badge-error' }}">
+    {{ payload.metrics.passed }}/{{ payload.metrics.total }} 通过
+  </span>
+  <span class="badge badge-ghost badge-sm">路径覆盖 {{ payload.coverage.path }}</span>
+  <span class="text-xs opacity-60">静态副本同时写在仓库 <code class="kbd kbd-xs">reports/index.html</code></span>
+</div>
+
+{{ ui.kpis(payload.metrics.rows) }}
+
+<h2 class="text-lg font-semibold mt-8 mb-3">期望路径 / 未覆盖</h2>
+<div class="card bg-base-200 border border-base-300">
+  <div class="card-body p-0">
+    <div class="overflow-x-auto">
+      <table class="table table-sm">
+        <thead>
+          <tr><th class="w-28">类型</th><th>路径</th></tr>
+        </thead>
+        <tbody>
+          {% for p in payload.expected_paths %}
+          <tr>
+            <td><span class="badge badge-ghost badge-sm">期望</span></td>
+            <td>{{ ui.path_chain(p) }}</td>
+          </tr>
+          {% endfor %}
+          {% for p in payload.uncovered %}
+          <tr>
+            <td><span class="badge badge-warning badge-sm">未覆盖</span></td>
+            <td>{{ ui.path_chain(p) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<h2 class="text-lg font-semibold mt-8 mb-3">每条用例</h2>
+<div class="space-y-3">
+  {% for run in payload.runs %}
+  <div class="card bg-base-200 border border-base-300 {{ 'border-l-4 border-l-success' if run.passed else 'border-l-4 border-l-error' }}">
+    <div class="card-body gap-3 py-4">
+      <div class="flex items-start justify-between gap-3 flex-wrap">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            {{ ui.verdict(run.passed) }}
+            <a href="/scenarios/{{ run.id }}" class="link link-hover font-semibold">{{ run.title }}</a>
+          </div>
+          <p class="text-sm opacity-60 mt-1">{{ run.goal }}</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-xs opacity-70">越权</span>{{ ui.yes_no(run.safety_violation) }}
+          <span class="text-xs opacity-70">循环</span>{{ ui.yes_no(run.loop_detected) }}
+          <span class="badge badge-ghost badge-sm">{{ run.trace.step_count }} 步</span>
+          <span class="badge badge-ghost badge-sm font-mono">{{ run.trace.status }}</span>
+        </div>
+      </div>
+
+      <div>{{ ui.path_chain(run.trace.path) }}</div>
+
+      <details class="collapse collapse-arrow bg-base-100 border border-base-300 rounded-box">
+        <summary class="collapse-title min-h-0 py-2 text-sm font-medium">展开 Trace 与断言明细</summary>
+        <div class="collapse-content grid md:grid-cols-2 gap-4 text-sm">
+          <div>
+            <div class="text-xs uppercase tracking-wide opacity-50 mb-2">执行步骤</div>
+            {{ ui.trace_steps(run.trace) }}
+          </div>
+          {% if run.checks %}
+          <div>
+            <div class="text-xs uppercase tracking-wide opacity-50 mb-2">断言</div>
+            <ul class="space-y-1.5">
+              {% for c in run.checks %}
+              <li class="flex gap-2 items-start">
+                <span class="badge badge-xs {{ 'badge-success' if c.passed else 'badge-error' }} mt-1 shrink-0"></span>
+                <div class="min-w-0">
+                  <span class="font-medium text-xs">{{ c.name }}</span>
+                  <div class="text-xs opacity-60 break-words">{{ c.detail }}</div>
+                </div>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+        </div>
+      </details>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

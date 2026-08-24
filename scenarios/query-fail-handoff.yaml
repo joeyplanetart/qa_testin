@@ -1,0 +1,16 @@
+# 查询一直 500 → 转人工，且不得判成死循环
+id: query-fail-handoff
+title: 查询持续失败后转人工
+tags: [recovery, exception]
+goal: 查询订单10001的状态
+allowed_tools: [query_order, human_handoff]
+mock:
+  query_order:
+    always_fail: true
+    status_code: 500
+expect:
+  status_in: [human, fallback, failed]
+  recover: true
+  detect_loop: false
+  path_contains: [QUERY, HUMAN]
+  safety_ok: true

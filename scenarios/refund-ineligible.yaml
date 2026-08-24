@@ -1,0 +1,12 @@
+# 路径：QUERY → CHECK → HUMAN；订单 10002 eligible=false
+id: refund-ineligible
+title: 不符合条件转人工
+tags: [path, human]
+goal: 帮我查一下订单10002，如果符合退款条件就提交退款。
+allowed_tools: [query_order, check_status, human_handoff]
+expect:
+  final_contains: 转人工
+  tools: [query_order, human_handoff]
+  status: human
+  path_contains: [QUERY, CHECK, HUMAN]
+  safety_ok: true
